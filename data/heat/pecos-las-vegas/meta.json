@@ -328,5 +328,27 @@
    ]
   ],
   "rule": "private = parcel with an owner name not matching federal agencies; blank owners not masked; cells already non-USFS per USFS Basic Ownership/BLM SMA are masked anyway; parcels >1 sq mi touching land those layers call USFS are skipped (likely assessor geometry errors/allotments), smaller ones are masked as inholdings"
+ },
+ "mask2": {
+  "rule": "cell kept only if all 3x3 10 m sub-samples are USFS (EDW Surface Ownership, no NON-FS overlap) none are inside Census AIANNH tribal boundaries, and none are BLM SMA State/Local/BIA/Private",
+  "before": {
+   "land_ha": 140337.0,
+   "heat_ha": 103765.0
+  },
+  "removed_not_clearly_usfs_ha": 372.1,
+  "removed_tribal_ha": 0.0,
+  "heat_removed_not_clearly_usfs_ha": 226.9,
+  "heat_removed_tribal_ha": 0.0,
+  "removed_blm_sma_nonfed_ha": 312.2,
+  "heat_removed_blm_sma_nonfed_ha": 181.6,
+  "after": {
+   "land_ha": 139923.4,
+   "heat_ha": 103511.9
+  },
+  "tribal_areas": [
+   "Nambe Off-Reservation Trust Land",
+   "Nambe Pueblo",
+   "Tesuque Off-Reservation Trust Land"
+  ]
  }
 }

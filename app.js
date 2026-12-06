@@ -57,9 +57,13 @@ async function areaHeat(A,sp){if(A.heat[sp])return A.heat[sp];const d=await imgD
   x.putImageData(o,0,0);levels.push({k,c});}
  return A.heat[sp]={levels,mins,n,g,W0,H0};}
 async function loadGrid(A,n){if(A.grids[n])return A.grids[n];const d=await imgData(`${A.D}g_${n}.png`),o=new Uint8Array(d.width*d.height);for(let i=0;i<o.length;i++)o[i]=d.data[i*4];return A.grids[n]=o;}
+// The district rasters are linear in latitude but the map is Web-Mercator, so one stretched drawImage drifts by up to ~50-170 m mid-district.
+// Draw the raster in ~64 horizontal strips, each placed at its exact Mercator y (strip edges rounded to whole pixels: no seams, <0.5 px error).
+function drawMerc(ctx,img,bbox,P,tileH){const [W,S,E,N]=bbox,iw=img.width,ih=img.height,x0=P(N,W).x,x1=P(S,E).x,R=Math.max(4,Math.round(ih/64));
+ for(let r=0;r<ih;r+=R){const r1=Math.min(ih,r+R),y0=Math.round(P(N-(N-S)*r/ih,W).y),y1=Math.round(P(N-(N-S)*r1/ih,W).y);if(y1<=y0||y1<0||y0>tileH)continue;ctx.drawImage(img,0,r,iw,r1-r,x0,y0,x1-x0,y1-y0);}}
 function drawAllowed(A,ctx,coords,size){const m=A.meta,[W,S,E,N]=m.bbox,z=coords.z,org=L.point(coords.x*size.x,coords.y*size.y);
  const P=(lat,lng)=>map.project([lat,lng],z).subtract(org);const a=P(N,W),b=P(S,E);
- ctx.imageSmoothingEnabled=false;ctx.drawImage(A.land.c,a.x,a.y,b.x-a.x,b.y-a.y); /* hard ownership/land mask: no smoothing or blur, so heat can't bleed onto private/non-USFS cells */
+ ctx.imageSmoothingEnabled=false;drawMerc(ctx,A.land.c,m.bbox,P,size.y); /* hard ownership/land mask: no smoothing or blur, so heat can't bleed onto private/non-USFS cells */
  const nw=map.unproject(org,z),se=map.unproject(org.add(size),z);const sb=getSetbacks(A.e.forest);
  const mpp=40075016.686*Math.cos(nw.lat*Math.PI/180)/Math.pow(2,z+8);ctx.globalCompositeOperation='destination-out';ctx.strokeStyle=ctx.fillStyle='#000';ctx.lineCap=ctx.lineJoin='round';
  for(const k in sb){const r=sb[k]*0.3048/mpp;if(r<0.75||!A.vec[k])continue;const pad=sb[k]*0.3048/90000;ctx.lineWidth=Math.max(1,2*r);
@@ -73,8 +77,9 @@ const readyAreasIn=bb=>Object.values(AREAS).filter(A=>A.ready&&aBounds(A.e).inte
 const HeatGrid=L.GridLayer.extend({createTile(coords,done){const t=document.createElement('canvas'),s=this.getTileSize();t.width=s.x;t.height=s.y;const sp=this.options.sp;
  (async()=>{if(coords.z<MINZ)return;const tb=tileBox(coords,s);const ctx=t.getContext('2d');for(const A of readyAreasIn(tb)){const H=await areaHeat(A,sp);const tmp=document.createElement('canvas');tmp.width=s.x;tmp.height=s.y;const tc=tmp.getContext('2d');
   drawAllowed(A,tc,coords,s);const m=A.meta,[W,S,E,N]=m.bbox,org=L.point(coords.x*s.x,coords.y*s.y),a=map.project([N,W],coords.z).subtract(org),b=map.project([S,E],coords.z).subtract(org);
-  const cellPx=(b.x-a.x)/m.w,lv=H.levels,L0=cellPx>=1?lv[0]:cellPx>=.5?lv[1]:cellPx>=.25?lv[2]:lv[3];tc.globalCompositeOperation='source-in';tc.imageSmoothingEnabled=true;tc.imageSmoothingQuality='high';
-  if(cellPx>3)tc.filter=`blur(${(cellPx*.4).toFixed(1)}px)`;tc.drawImage(L0.c,a.x,a.y,b.x-a.x,b.y-a.y);tc.filter='none';ctx.drawImage(tmp,0,0);}})().then(()=>done(null,t),err=>done(err,t));return t;}});
+  const cellPx=(b.x-a.x)/m.w,lv=H.levels,L0=cellPx>=1?lv[0]:cellPx>=.5?lv[1]:cellPx>=.25?lv[2]:lv[3];const hc=document.createElement('canvas');hc.width=s.x;hc.height=s.y;const hx=hc.getContext('2d');hx.imageSmoothingEnabled=true;hx.imageSmoothingQuality='high';
+  drawMerc(hx,L0.c,m.bbox,(lat,lng)=>map.project([lat,lng],coords.z).subtract(org),s.y);
+  tc.globalCompositeOperation='source-in';if(cellPx>3)tc.filter=`blur(${(cellPx*.4).toFixed(1)}px)`;tc.drawImage(hc,0,0);tc.filter='none';ctx.drawImage(tmp,0,0);}})().then(()=>done(null,t),err=>done(err,t));return t;}});
 const NoCutGrid=L.GridLayer.extend({createTile(coords){const t=document.createElement('canvas'),s=this.getTileSize();t.width=s.x;t.height=s.y;if(coords.z<MINZ)return t;const ctx=t.getContext('2d');
  const As=readyAreasIn(tileBox(coords,s)),org=L.point(coords.x*s.x,coords.y*s.y);ctx.fillStyle='rgb(85,85,85)';
  for(const A of As){const [W,S,E,N]=A.meta.bbox,a=map.project([N,W],coords.z).subtract(org),b=map.project([S,E],coords.z).subtract(org);ctx.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);} // gray over all loaded district boxes…
@@ -84,7 +89,7 @@ let coverLayer=null;
 async function initHeat(){INDEX=await (await fetch('data/heat/index.json')).json();
  coverLayer=L.layerGroup(INDEX.map(e=>L.rectangle(aBounds(e),{color:'#6a1b9a',weight:1,dashArray:'3 4',fill:false,interactive:false}))).addTo(map);lc.addOverlay(coverLayer,'Heat-map coverage (district boxes)');
  noCutLayer=new NoCutGrid({pane:'nocutPane',opacity:+(localStorage.getItem('tf-nocut-op')||.25)});lc.addOverlay(noCutLayer,'No cutting (light gray)');noCutLayer.addTo(map);
- map.on('moveend',syncAreas);await syncAreas();}
+ map.on('moveend',syncAreas);await syncAreas();refreshSaved();}
 async function syncAreas(){if(map.getZoom()<MINZ){checkCover();return;}const vb=map.getBounds().pad(.1);const need=INDEX.filter(e=>aBounds(e).intersects(vb));
  const fresh=need.filter(e=>!AREAS[e.id]);if(!fresh.length){checkCover();return;}msg(`Loading heat map: ${fresh.map(e=>e.name.replace(' Ranger District',' RD')).join(', ')}…`);
  await Promise.all(fresh.map(e=>loadArea(e).then(A=>A.p)));
@@ -126,10 +131,14 @@ window.dlArea=async id=>{const e=INDEX.find(x=>x.id===id);if(!e||(DL[id]&&DL[id]
   for(const u of files){let r;try{r=await fetch(u,{cache:'no-cache'});}catch(x){throw new Error('network error – check signal');}
    if(!r.ok)throw new Error(`HTTP ${r.status} for ${u.split('/').slice(-2).join('/')}`);const blob=await r.blob();
    await cache.put(u,new Response(blob,{headers:{'Content-Type':r.headers.get('Content-Type')||''}}));d.n++;d.b+=blob.size;redrawCover(id);}
-  const o=savedD();o[id]={bytes:d.b,date:new Date().toISOString().slice(0,10),name:e.name};setSavedD(o);delete DL[id];
+  const o=savedD();o[id]={bytes:d.b,date:new Date().toISOString().slice(0,10),name:e.name,dv:DATAV};setSavedD(o);delete DL[id];
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();msg(`Saved ${e.name} for offline ✓ (${mb(d.b)}). Use “Save area” too, to keep base-map tiles.`);}
  catch(err){d.state='err';d.msg=err.message||String(err);msg('Offline download failed: '+d.msg);}
  DL.busy=0;redrawCover(id);};
+// Saved-for-offline districts from before a data update (e.g. before the ownership/tribal mask) are re-downloaded automatically when online.
+const DATAV='2026-12-06-mask2';
+function refreshSaved(){if(!navigator.onLine||!('caches' in window))return;const o=savedD(),ids=Object.keys(o).filter(k=>o[k].dv!==DATAV&&INDEX.find(e=>e.id===k));
+ if(ids.length){msg('Updating saved offline districts with the newer land-ownership mask…');(async()=>{for(const id of ids)await window.dlArea(id);})();}}
 window.delArea=async id=>{const cache=await caches.open(DC);for(const k of await cache.keys())if(k.url.includes(`/data/heat/${id}/`))await cache.delete(k);const o=savedD();delete o[id];setSavedD(o);renderSavedD();coverKey='';checkCover();};
 function renderSavedD(){const el=$('#savedd');if(!el)return;const o=savedD(),ks=Object.keys(o);
  el.innerHTML=ks.length?ks.map(k=>`<div class="card">🗺 <b>${o[k].name}</b> · ${mb(o[k].bytes)} · saved ${o[k].date} <button onclick="document.querySelector('nav button[data-t=map]').click();map.setView(aBounds(INDEX.find(e=>e.id==='${k}')).getCenter(),11)">Show</button> <button onclick="delArea('${k}')">🗑 Delete</button></div>`).join('')+`<p class="small">Total ${mb(ks.reduce((s,k)=>s+o[k].bytes,0))}.</p>`
@@ -157,7 +166,7 @@ function distToFeat(lat,lng,f){const g=f.geometry,kx=111320*Math.cos(lat*Math.PI
  if(g.type==='Point')return Math.hypot(X(g.coordinates),Y(g.coordinates));
  const lines=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'||g.type==='Polygon'?g.coordinates:g.coordinates.flat();for(const ln of lines)for(let i=1;i<ln.length;i++)seg(ln[i-1],ln[i]);return Math.sqrt(best);}
 function reasonAt(lat,lng,A0){const A=A0||areaAt(lat,lng);if(!A)return null;const m=A.meta,[W,S,E,N]=m.bbox;const d=A.land.raw,x=Math.floor((lng-W)/(E-W)*d.width),y=Math.floor((N-lat)/(N-S)*d.height);
- if(x<0||y<0||x>=d.width||y>=d.height||!d.data[(y*d.width+x)*4+3])return 'Not USFS land open to cutting (private/state/other, wilderness, developed, or outside the district)';const sb=getSetbacks(A.e.forest);
+ if(x<0||y<0||x>=d.width||y>=d.height||!d.data[(y*d.width+x)*4+3])return 'Not USFS land open to cutting (private, tribal/reservation, state, other, wilderness, developed, or outside the district)';const sb=getSetbacks(A.e.forest);
  for(const k in sb){const r=sb[k]*0.3048;if(r<=0)continue;const pad=r/90000+.0002;for(const f of A.vec[k]||[]){const [x0,y0,x1,y1]=f.bb;if(lng<x0-pad||lng>x1+pad||lat<y0-pad||lat>y1+pad)continue;const dd=distToFeat(lat,lng,f);if(dd<r)return `Within ${sb[k]} ft of ${SETBACK_LABELS[k].toLowerCase()} (~${Math.round(dd*3.28)} ft away)`;}}
  return '';}
 const treeIcon=(fill,label='')=>L.divIcon({className:'treemk',iconSize:[30,38],iconAnchor:[15,36],popupAnchor:[0,-32],

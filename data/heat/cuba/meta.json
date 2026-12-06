@@ -194,5 +194,26 @@
    ]
   ],
   "rule": "private = parcel with an owner name not matching federal agencies; blank owners not masked; cells already non-USFS per USFS Basic Ownership/BLM SMA are masked anyway; parcels >1 sq mi touching land those layers call USFS are skipped (likely assessor geometry errors/allotments), smaller ones are masked as inholdings"
+ },
+ "mask2": {
+  "rule": "cell kept only if all 3x3 10 m sub-samples are USFS (EDW Surface Ownership, no NON-FS overlap) none are inside Census AIANNH tribal boundaries, and none are BLM SMA State/Local/BIA/Private",
+  "before": {
+   "land_ha": 88204.9,
+   "heat_ha": 75213.6
+  },
+  "removed_not_clearly_usfs_ha": 133.8,
+  "removed_tribal_ha": 18.2,
+  "heat_removed_not_clearly_usfs_ha": 92.2,
+  "heat_removed_tribal_ha": 14.6,
+  "removed_blm_sma_nonfed_ha": 34.0,
+  "heat_removed_blm_sma_nonfed_ha": 30.9,
+  "after": {
+   "land_ha": 88051.8,
+   "heat_ha": 75106.1
+  },
+  "tribal_areas": [
+   "Jemez Pueblo",
+   "Jicarilla Apache Nation Reservation"
+  ]
  }
 }

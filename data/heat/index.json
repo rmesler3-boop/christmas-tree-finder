@@ -40,7 +40,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 9767688
+  "bytes": 9767105
  },
  {
   "id": "camino-real",
@@ -83,7 +83,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 5475338
+  "bytes": 5472077
  },
  {
   "id": "canjilon",
@@ -126,7 +126,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 2176733
+  "bytes": 2176994
  },
  {
   "id": "coyote",
@@ -169,7 +169,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 5920358
+  "bytes": 5919871
  },
  {
   "id": "cuba",
@@ -212,7 +212,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 6829173
+  "bytes": 6827731
  },
  {
   "id": "el-rito",
@@ -255,7 +255,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 4804166
+  "bytes": 4803337
  },
  {
   "id": "espanola",
@@ -298,7 +298,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 8344023
+  "bytes": 8342045
  },
  {
   "id": "glenwood",
@@ -341,7 +341,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 8152152
+  "bytes": 8151557
  },
  {
   "id": "guadalupe",
@@ -384,7 +384,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 2742972
+  "bytes": 2743085
  },
  {
   "id": "jemez",
@@ -427,7 +427,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 4959512
+  "bytes": 4955475
  },
  {
   "id": "jicarilla",
@@ -470,7 +470,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 2202817
+  "bytes": 2201783
  },
  {
   "id": "magdalena",
@@ -513,7 +513,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 10723624
+  "bytes": 10721721
  },
  {
   "id": "mount-taylor",
@@ -556,7 +556,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 8956560
+  "bytes": 8954475
  },
  {
   "id": "mountainair",
@@ -599,7 +599,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 4567615
+  "bytes": 4566426
  },
  {
   "id": "pecos-las-vegas",
@@ -642,7 +642,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 9524939
+  "bytes": 9521901
  },
  {
   "id": "quemado",
@@ -685,7 +685,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 8738178
+  "bytes": 8737156
  },
  {
   "id": "questa",
@@ -728,7 +728,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 4088118
+  "bytes": 4086152
  },
  {
   "id": "reserve",
@@ -771,7 +771,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 9942033
+  "bytes": 9941970
  },
  {
   "id": "sacramento",
@@ -816,7 +816,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 6806297
+  "bytes": 6803460
  },
  {
   "id": "sandia",
@@ -859,7 +859,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 1439076
+  "bytes": 1439141
  },
  {
   "id": "silver-city",
@@ -902,7 +902,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 7808715
+  "bytes": 7807883
  },
  {
   "id": "smokey-bear",
@@ -945,7 +945,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 5192409
+  "bytes": 5190190
  },
  {
   "id": "tres-piedras",
@@ -988,7 +988,7 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 7086282
+  "bytes": 7085378
  },
  {
   "id": "wilderness",
@@ -1031,6 +1031,6 @@
    "s_spruce.png",
    "vec.json"
   ],
-  "bytes": 6935189
+  "bytes": 6935743
  }
 ]

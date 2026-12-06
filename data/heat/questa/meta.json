@@ -229,5 +229,25 @@
    ]
   ],
   "rule": "private = parcel with an owner name not matching federal agencies; blank owners not masked; cells already non-USFS per USFS Basic Ownership/BLM SMA are masked anyway; parcels >1 sq mi touching land those layers call USFS are skipped (likely assessor geometry errors/allotments), smaller ones are masked as inholdings"
+ },
+ "mask2": {
+  "rule": "cell kept only if all 3x3 10 m sub-samples are USFS (EDW Surface Ownership, no NON-FS overlap) none are inside Census AIANNH tribal boundaries, and none are BLM SMA State/Local/BIA/Private",
+  "before": {
+   "land_ha": 70030.4,
+   "heat_ha": 52321.5
+  },
+  "removed_not_clearly_usfs_ha": 179.3,
+  "removed_tribal_ha": 0.4,
+  "heat_removed_not_clearly_usfs_ha": 128.8,
+  "heat_removed_tribal_ha": 0.2,
+  "removed_blm_sma_nonfed_ha": 164.5,
+  "heat_removed_blm_sma_nonfed_ha": 126.9,
+  "after": {
+   "land_ha": 69782.5,
+   "heat_ha": 52138.3
+  },
+  "tribal_areas": [
+   "Taos Pueblo"
+  ]
  }
 }

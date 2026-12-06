@@ -216,5 +216,23 @@
    ]
   ],
   "rule": "private = parcel with an owner name not matching federal agencies; blank owners not masked; cells already non-USFS per USFS Basic Ownership/BLM SMA are masked anyway; parcels >1 sq mi touching land those layers call USFS are skipped (likely assessor geometry errors/allotments), smaller ones are masked as inholdings"
+ },
+ "mask2": {
+  "rule": "cell kept only if all 3x3 10 m sub-samples are USFS (EDW Surface Ownership, no NON-FS overlap) none are inside Census AIANNH tribal boundaries, and none are BLM SMA State/Local/BIA/Private",
+  "before": {
+   "land_ha": 179768.6,
+   "heat_ha": 115888.9
+  },
+  "removed_not_clearly_usfs_ha": 198.3,
+  "removed_tribal_ha": 0.0,
+  "heat_removed_not_clearly_usfs_ha": 77.8,
+  "heat_removed_tribal_ha": 0.0,
+  "removed_blm_sma_nonfed_ha": 129.9,
+  "heat_removed_blm_sma_nonfed_ha": 51.2,
+  "after": {
+   "land_ha": 179534.7,
+   "heat_ha": 115797.9
+  },
+  "tribal_areas": []
  }
 }
